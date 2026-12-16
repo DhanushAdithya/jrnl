@@ -103,6 +103,8 @@ export function SettingsSheet(props: {
   onExportCsv: () => string;
   onImportJson: (raw: string) => boolean;
   onDeleteAllData: () => void;
+  canInstall?: boolean;
+  onInstall?: () => void;
 }) {
   if (!props.open) return null;
 
@@ -198,6 +200,22 @@ export function SettingsSheet(props: {
         </div>
 
         <div class="sh-body">
+          {props.canInstall && props.onInstall && (
+            <div class="sh-row">
+              <div>
+                <div>Install jrnl</div>
+                <div class="sh-sub">Use offline as a standalone app</div>
+              </div>
+              <button
+                type="button"
+                class="sh-install-btn"
+                onClick={props.onInstall}
+              >
+                Install
+              </button>
+            </div>
+          )}
+
           <div class="sh-row">
             <span>Theme</span>
             <Seg

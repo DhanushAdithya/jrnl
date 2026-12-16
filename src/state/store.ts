@@ -28,6 +28,11 @@ export interface ToastData {
 
 export type SheetKind = "settings" | null;
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
 const LS_KEY = "jrnl_data_v1";
 const IDB_KEY_ENTRIES = "entries";
 const IDB_KEY_SETTINGS = "settings";
@@ -35,6 +40,7 @@ const IDB_KEY_SETTINGS = "settings";
 let entriesState: JournalEntry[] = [];
 let settingsState: Settings = { ...DEFAULT_SETTINGS };
 let sheetState: SheetKind = null;
+let deferredPrompt: BeforeInstallPromptEvent | null = null;
 let toastState: ToastData | null = null;
 let toastSeq = 0;
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
@@ -176,6 +182,26 @@ export function initThemeListener(): void {
   } catch {
     // Ignore environments without matchMedia.
   }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e as BeforeInstallPromptEvent;
+    notify();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    notify();
+  });
+}
+
+export async function installApp(): Promise<void> {
+  if (!deferredPrompt) return;
+  const prompt = deferredPrompt;
+  deferredPrompt = null;
+  notify();
+  await prompt.prompt();
+  await prompt.userChoice;
 }
 
 export async function initStore(): Promise<void> {
@@ -425,6 +451,7 @@ export function useStore() {
     settings: settingsState,
     sheet: sheetState,
     toast: toastState,
+    canInstall: deferredPrompt !== null,
     setSheet,
     setSetting,
     addEntry,
@@ -434,5 +461,6 @@ export function useStore() {
     exportCsv,
     importJson,
     deleteAllData,
+    installApp,
   };
 }
