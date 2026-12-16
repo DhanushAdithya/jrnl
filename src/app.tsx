@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from "preact/hooks";
 import { Composer } from "./components/Composer";
 import { EntryFeed } from "./components/EntryFeed";
 import { Header } from "./components/Header";
+import { SettingsSheet } from "./components/SettingsSheet";
 import { Toast } from "./components/Toast";
 import { useStore } from "./state/store";
 
@@ -61,14 +62,29 @@ export function App() {
 
   return (
     <div class="app-shell" ref={shellRef}>
-      <Header />
+      <Header
+        settingsOpen={ui.sheet === "settings"}
+        onGear={() => ui.setSheet(ui.sheet === "settings" ? null : "settings")}
+      />
       <EntryFeed
         entries={ui.entries}
+        timeFormat={ui.settings.timeFormat}
         feedRef={feedRef}
         onDelete={ui.deleteEntry}
       />
       <Toast toast={ui.toast} onDismiss={ui.dismissToast} />
       <Composer composerRef={composerRef} onAdd={handleAdd} />
+      <SettingsSheet
+        open={ui.sheet === "settings"}
+        settings={ui.settings}
+        entries={ui.entries}
+        onSet={ui.setSetting}
+        onClose={() => ui.setSheet(null)}
+        onExportJson={ui.exportJson}
+        onExportCsv={ui.exportCsv}
+        onImportJson={ui.importJson}
+        onDeleteAllData={ui.deleteAllData}
+      />
     </div>
   );
 }

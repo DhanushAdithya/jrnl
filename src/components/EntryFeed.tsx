@@ -1,10 +1,12 @@
 import type { RefObject } from "preact";
 import { useMemo } from "preact/hooks";
 import { formatTime, groupEntriesByDate } from "../state/dates";
+import type { TimeFormat } from "../state/settings";
 import type { JournalEntry } from "../state/store";
 
 export function EntryFeed(props: {
   entries: JournalEntry[];
+  timeFormat: TimeFormat;
   feedRef: RefObject<HTMLDivElement | null>;
   onDelete: (id: string) => void;
 }) {
@@ -54,7 +56,7 @@ export function EntryFeed(props: {
                                   class="entry-time"
                                   dateTime={new Date(entry.ts).toISOString()}
                                 >
-                                  {formatTime(entry.ts)}
+                                  {formatTime(entry.ts, props.timeFormat)}
                                 </time>
                               </div>
                               <div class="entry-col2">

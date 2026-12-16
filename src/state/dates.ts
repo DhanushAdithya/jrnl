@@ -1,3 +1,4 @@
+import type { TimeFormat } from "./settings";
 import type { JournalEntry } from "./store";
 
 export interface DayGroup {
@@ -28,9 +29,16 @@ function pad2(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-export function formatTime(ts: number): string {
+export function formatTime(ts: number, format: TimeFormat = "24h"): string {
   const d = new Date(ts);
-  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  const h24 = d.getHours();
+  const min = pad2(d.getMinutes());
+  if (format === "12h") {
+    const period = h24 >= 12 ? "PM" : "AM";
+    const h12 = h24 % 12 || 12;
+    return `${h12}:${min} ${period}`;
+  }
+  return `${pad2(h24)}:${min}`;
 }
 
 export function toLocalDateTimeValue(ts: number): string {
