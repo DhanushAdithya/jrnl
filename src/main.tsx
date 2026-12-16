@@ -1,5 +1,10 @@
 import { render } from "preact";
 import "./index.css";
 import { App } from "./app.tsx";
+import { initStore, initThemeListener } from "./state/store";
 
-render(<App />, document.getElementById("app")!);
+initThemeListener();
+
+initStore().finally(() => {
+  render(<App />, document.getElementById("app")!);
+});
