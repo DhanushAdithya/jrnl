@@ -1,4 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "preact/hooks";
 import { Composer } from "./components/Composer";
 import { EntryFeed } from "./components/EntryFeed";
 import { Header } from "./components/Header";
@@ -6,6 +12,10 @@ import { SearchSheet } from "./components/SearchSheet";
 import { SettingsSheet } from "./components/SettingsSheet";
 import { Toast } from "./components/Toast";
 import { useStore } from "./state/store";
+import { triggerFeedback } from "./ui/feedback";
+
+const JUMP_SHOW_DIST = 320;
+const JUMP_HIDE_DIST = 24;
 
 export function App() {
   const ui = useStore();
@@ -14,12 +24,29 @@ export function App() {
   const composerRef = useRef<HTMLDivElement>(null);
   const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [showJumpToday, setShowJumpToday] = useState(false);
+
+  const syncJumpState = useCallback(() => {
+    const feed = feedRef.current;
+    if (!feed) return;
+    const dist = feed.scrollHeight - feed.scrollTop - feed.clientHeight;
+    setShowJumpToday((prev) => {
+      if (dist > JUMP_SHOW_DIST) return true;
+      if (dist <= JUMP_HIDE_DIST) return false;
+      return prev;
+    });
+  }, []);
 
   useLayoutEffect(() => {
     const feed = feedRef.current;
     if (!feed) return;
     feed.scrollTop = feed.scrollHeight;
-  }, []);
+    syncJumpState();
+  }, [syncJumpState]);
+
+  useEffect(() => {
+    syncJumpState();
+  }, [ui.entries.length, syncJumpState]);
 
   useEffect(() => {
     return () => {
@@ -37,6 +64,7 @@ export function App() {
     const syncHeight = () => {
       const h = Math.ceil(composer.getBoundingClientRect().height);
       shell.style.setProperty("--composer-h", `${h}px`);
+      syncJumpState();
     };
 
     syncHeight();
@@ -44,8 +72,9 @@ export function App() {
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(syncHeight);
     ro.observe(composer);
+    if (feedRef.current) ro.observe(feedRef.current);
     return () => ro.disconnect();
-  }, []);
+  }, [syncJumpState]);
 
   const focusEntry = (id: string) => {
     if (highlightTimerRef.current !== null) {
@@ -91,6 +120,15 @@ export function App() {
     });
   };
 
+  const handleJumpToday = () => {
+    const feed = feedRef.current;
+    if (!feed) return;
+    triggerFeedback(ui.settings, "on");
+    feed.scrollTo({ top: feed.scrollHeight, behavior: "smooth" });
+  };
+
+  const todayDay = new Date().getDate();
+
   return (
     <div class="app-shell" ref={shellRef}>
       <Header
@@ -104,8 +142,66 @@ export function App() {
         timeFormat={ui.settings.timeFormat}
         highlightedId={highlightedId}
         feedRef={feedRef}
+        onScroll={syncJumpState}
         onDelete={ui.deleteEntry}
       />
+      {showJumpToday && (
+        <div class="jump-today-wrap">
+          <div class="jump-today-in">
+            <button
+              type="button"
+              class="jump-today-btn"
+              aria-label="Jump to today"
+              title="Jump to today"
+              onClick={handleJumpToday}
+            >
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="4" width="18" height="18" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+                <text
+                  x="12"
+                  y="16"
+                  text-anchor="middle"
+                  dominant-baseline="central"
+                  fill="currentColor"
+                  stroke="none"
+                  font-size="9"
+                  font-weight="700"
+                  font-family="system-ui, -apple-system, sans-serif"
+                >
+                  {todayDay}
+                </text>
+              </svg>
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <polyline points="19 12 12 19 5 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
       <Toast toast={ui.toast} onDismiss={ui.dismissToast} />
       <Composer composerRef={composerRef} onAdd={handleAdd} />
       <SearchSheet

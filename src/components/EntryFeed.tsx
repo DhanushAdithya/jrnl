@@ -9,6 +9,7 @@ export function EntryFeed(props: {
   timeFormat: TimeFormat;
   highlightedId: string | null;
   feedRef: RefObject<HTMLDivElement | null>;
+  onScroll: () => void;
   onDelete: (id: string) => void;
 }) {
   const yearGroups = useMemo(
@@ -17,7 +18,7 @@ export function EntryFeed(props: {
   );
 
   return (
-    <main class="feed-scroll" ref={props.feedRef}>
+    <main class="feed-scroll" ref={props.feedRef} onScroll={props.onScroll}>
       <div class="feed-inner">
         {yearGroups.length === 0 ? (
           <div class="feed-empty">

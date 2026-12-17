@@ -497,6 +497,47 @@ textarea:focus-visible,
   cursor: default;
 }
 
+.jump-today-wrap {
+  position: fixed;
+  bottom: calc(var(--composer-h, 114px) + 12px);
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 19;
+}
+
+.jump-today-in {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.jump-today-btn {
+  pointer-events: auto;
+  height: 34px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  animation: toast-in 0.14s ease-out;
+  transition:
+    background 0.1s,
+    border-color 0.1s;
+}
+
+.jump-today-btn:hover {
+  background: var(--hover);
+  border-color: var(--text);
+}
+
 .toast-wrap {
   position: fixed;
   bottom: calc(var(--composer-h, 114px) + 12px);
