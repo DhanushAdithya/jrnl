@@ -11,8 +11,8 @@
   --cell-dim: #f0f0f3;
   --wk: #dc2626;
   --shadow: 0 14px 36px rgba(0, 0, 0, 0.14);
-  --sub1-w: 58px;
-  --sub2-w: 76px;
+  --sub1-w: 48px;
+  --sub2-w: 66px;
   --col1-w: calc(var(--sub1-w) + var(--sub2-w));
   --row1-h: 30px;
   --row2-h: 24px;
@@ -218,7 +218,7 @@ textarea:focus-visible,
 .col1-sub2 {
   width: var(--sub2-w);
   margin-left: var(--sub1-w);
-  padding-right: 12px;
+  padding-right: 10px;
 }
 
 .yr-lbl {
@@ -281,7 +281,7 @@ textarea:focus-visible,
 }
 
 .entry-time {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 550;
   color: var(--muted);
 }
@@ -576,8 +576,12 @@ textarea:focus-visible,
 
 @media (max-width: 520px) {
   :root {
-    --sub1-w: 54px;
-    --sub2-w: 70px;
+    --sub1-w: 45px;
+    --sub2-w: 62px;
+  }
+
+  .day-lbl {
+    font-size: 12.5px;
   }
 }
 
