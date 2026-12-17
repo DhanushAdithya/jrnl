@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Composer } from "./components/Composer";
 import { EntryFeed } from "./components/EntryFeed";
 import { Header } from "./components/Header";
+import { SearchSheet } from "./components/SearchSheet";
 import { SettingsSheet } from "./components/SettingsSheet";
 import { Toast } from "./components/Toast";
 import { useStore } from "./state/store";
@@ -11,11 +12,21 @@ export function App() {
   const shellRef = useRef<HTMLDivElement>(null);
   const feedRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLDivElement>(null);
+  const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
   useLayoutEffect(() => {
     const feed = feedRef.current;
     if (!feed) return;
     feed.scrollTop = feed.scrollHeight;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current !== null) {
+        clearTimeout(highlightTimerRef.current);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -35,6 +46,26 @@ export function App() {
     ro.observe(composer);
     return () => ro.disconnect();
   }, []);
+
+  const focusEntry = (id: string) => {
+    if (highlightTimerRef.current !== null) {
+      clearTimeout(highlightTimerRef.current);
+    }
+    setHighlightedId(id);
+    highlightTimerRef.current = setTimeout(() => {
+      setHighlightedId(null);
+      highlightTimerRef.current = null;
+    }, 1600);
+
+    requestAnimationFrame(() => {
+      const feed = feedRef.current;
+      if (!feed) return;
+      const row = feed.querySelector<HTMLElement>(`[data-entry-id="${id}"]`);
+      if (row) {
+        row.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    });
+  };
 
   const handleAdd = (text: string, customTs?: number) => {
     const created = ui.addEntry(text, customTs);
@@ -63,17 +94,28 @@ export function App() {
   return (
     <div class="app-shell" ref={shellRef}>
       <Header
+        searchOpen={ui.sheet === "search"}
         settingsOpen={ui.sheet === "settings"}
+        onSearch={() => ui.setSheet(ui.sheet === "search" ? null : "search")}
         onGear={() => ui.setSheet(ui.sheet === "settings" ? null : "settings")}
       />
       <EntryFeed
         entries={ui.entries}
         timeFormat={ui.settings.timeFormat}
+        highlightedId={highlightedId}
         feedRef={feedRef}
         onDelete={ui.deleteEntry}
       />
       <Toast toast={ui.toast} onDismiss={ui.dismissToast} />
       <Composer composerRef={composerRef} onAdd={handleAdd} />
+      <SearchSheet
+        open={ui.sheet === "search"}
+        entries={ui.entries}
+        timeFormat={ui.settings.timeFormat}
+        onClose={() => ui.setSheet(null)}
+        onSelectEntry={focusEntry}
+        onDeleteEntry={ui.deleteEntry}
+      />
       <SettingsSheet
         open={ui.sheet === "settings"}
         settings={ui.settings}

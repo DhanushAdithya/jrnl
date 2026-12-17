@@ -7,6 +7,7 @@ import type { JournalEntry } from "../state/store";
 export function EntryFeed(props: {
   entries: JournalEntry[];
   timeFormat: TimeFormat;
+  highlightedId: string | null;
   feedRef: RefObject<HTMLDivElement | null>;
   onDelete: (id: string) => void;
 }) {
@@ -48,7 +49,7 @@ export function EntryFeed(props: {
                           {day.entries.map((entry) => (
                             <article
                               key={entry.id}
-                              class="entry-row"
+                              class={`entry-row${props.highlightedId === entry.id ? " is-highlight" : ""}`}
                               data-entry-id={entry.id}
                             >
                               <div class="col1-sub2 entry-time-col">

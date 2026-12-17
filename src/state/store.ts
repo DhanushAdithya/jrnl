@@ -26,7 +26,7 @@ export interface ToastData {
   action?: ToastAction;
 }
 
-export type SheetKind = "settings" | null;
+export type SheetKind = "settings" | "search" | null;
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
