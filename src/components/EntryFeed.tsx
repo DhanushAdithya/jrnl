@@ -3,6 +3,7 @@ import { useMemo } from "preact/hooks";
 import { formatTime, groupEntriesByDate } from "../state/dates";
 import type { TimeFormat } from "../state/settings";
 import type { JournalEntry } from "../state/store";
+import { MarkdownText } from "../ui/markdown";
 
 export function EntryFeed(props: {
   entries: JournalEntry[];
@@ -62,7 +63,9 @@ export function EntryFeed(props: {
                                 </time>
                               </div>
                               <div class="entry-col2">
-                                <div class="entry-text">{entry.text}</div>
+                                <div class="entry-text">
+                                  <MarkdownText text={entry.text} />
+                                </div>
                                 <button
                                   type="button"
                                   class="entry-del"
