@@ -130,7 +130,10 @@ export function App() {
   const todayDay = new Date().getDate();
 
   return (
-    <div class="app-shell" ref={shellRef}>
+    <div
+      class={`app-shell${ui.settings.privacy ? " is-privacy" : ""}`}
+      ref={shellRef}
+    >
       <Header
         searchOpen={ui.sheet === "search"}
         settingsOpen={ui.sheet === "settings"}

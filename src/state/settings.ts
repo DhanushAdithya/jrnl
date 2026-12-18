@@ -4,6 +4,7 @@ export type TimeFormat = "12h" | "24h";
 export interface Settings {
   theme: ThemeName;
   timeFormat: TimeFormat;
+  privacy: boolean;
   sound: boolean;
   haptics: boolean;
 }
@@ -11,6 +12,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
   timeFormat: "24h",
+  privacy: false,
   sound: true,
   haptics: true,
 };
@@ -28,6 +30,8 @@ export function normalizeSettings(
       raw.timeFormat === "12h" || raw.timeFormat === "24h"
         ? raw.timeFormat
         : DEFAULT_SETTINGS.timeFormat,
+    privacy:
+      typeof raw.privacy === "boolean" ? raw.privacy : DEFAULT_SETTINGS.privacy,
     sound: typeof raw.sound === "boolean" ? raw.sound : DEFAULT_SETTINGS.sound,
     haptics:
       typeof raw.haptics === "boolean" ? raw.haptics : DEFAULT_SETTINGS.haptics,

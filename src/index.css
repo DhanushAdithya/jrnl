@@ -86,6 +86,13 @@ textarea:focus-visible,
   overflow: hidden;
 }
 
+.app-shell.is-privacy .entry-text,
+.app-shell.is-privacy .srch-item-text {
+  filter: blur(6px);
+  user-select: none;
+  pointer-events: none;
+}
+
 .hdr {
   flex: none;
   z-index: 20;
