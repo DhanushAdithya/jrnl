@@ -31,6 +31,7 @@ function highlightMatch(text: string, rawQuery: string) {
 function SearchSheetBody(props: {
   entries: JournalEntry[];
   timeFormat: TimeFormat;
+  locked: boolean;
   onClose: () => void;
   onSelectEntry: (id: string) => void;
   onDeleteEntry: (id: string) => void;
@@ -161,30 +162,32 @@ function SearchSheetBody(props: {
                       <span class="srch-item-date">
                         {dateLabel} · {timeLabel}
                       </span>
-                      <button
-                        type="button"
-                        class="sh-icon-act sh-del"
-                        aria-label="Delete entry"
-                        title="Delete entry"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          props.onDeleteEntry(item.id);
-                        }}
-                      >
-                        <svg
-                          width="13"
-                          height="13"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          aria-hidden="true"
+                      {!props.locked && (
+                        <button
+                          type="button"
+                          class="sh-icon-act sh-del"
+                          aria-label="Delete entry"
+                          title="Delete entry"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            props.onDeleteEntry(item.id);
+                          }}
                         >
-                          <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                        </svg>
-                      </button>
+                          <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                          </svg>
+                        </button>
+                      )}
                     </div>
                     <div class="srch-item-text">
                       {highlightMatch(item.text, query)}
@@ -204,6 +207,7 @@ export function SearchSheet(props: {
   open: boolean;
   entries: JournalEntry[];
   timeFormat: TimeFormat;
+  locked: boolean;
   onClose: () => void;
   onSelectEntry: (id: string) => void;
   onDeleteEntry: (id: string) => void;
@@ -213,6 +217,7 @@ export function SearchSheet(props: {
     <SearchSheetBody
       entries={props.entries}
       timeFormat={props.timeFormat}
+      locked={props.locked}
       onClose={props.onClose}
       onSelectEntry={props.onSelectEntry}
       onDeleteEntry={props.onDeleteEntry}

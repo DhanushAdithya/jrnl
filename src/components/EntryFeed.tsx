@@ -8,6 +8,7 @@ import { MarkdownText } from "../ui/markdown";
 export function EntryFeed(props: {
   entries: JournalEntry[];
   timeFormat: TimeFormat;
+  locked: boolean;
   highlightedId: string | null;
   feedRef: RefObject<HTMLDivElement | null>;
   onScroll: () => void;
@@ -66,27 +67,29 @@ export function EntryFeed(props: {
                                 <div class="entry-text">
                                   <MarkdownText text={entry.text} />
                                 </div>
-                                <button
-                                  type="button"
-                                  class="entry-del"
-                                  aria-label="Delete entry"
-                                  title="Delete entry"
-                                  onClick={() => props.onDelete(entry.id)}
-                                >
-                                  <svg
-                                    width="14"
-                                    height="14"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    aria-hidden="true"
+                                {!props.locked && (
+                                  <button
+                                    type="button"
+                                    class="entry-del"
+                                    aria-label="Delete entry"
+                                    title="Delete entry"
+                                    onClick={() => props.onDelete(entry.id)}
                                   >
-                                    <path d="M18 6L6 18M6 6l12 12" />
-                                  </svg>
-                                </button>
+                                    <svg
+                                      width="14"
+                                      height="14"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      stroke-width="2"
+                                      stroke-linecap="round"
+                                      stroke-linejoin="round"
+                                      aria-hidden="true"
+                                    >
+                                      <path d="M18 6L6 18M6 6l12 12" />
+                                    </svg>
+                                  </button>
+                                )}
                               </div>
                             </article>
                           ))}

@@ -306,6 +306,7 @@ export function addEntry(
   rawText: string,
   customTs?: number,
 ): JournalEntry | null {
+  if (settingsState.locked) return null;
   const text = rawText.trim();
   if (!text) return null;
 
@@ -328,6 +329,7 @@ export function addEntry(
 }
 
 export function deleteEntry(id: string): void {
+  if (settingsState.locked) return;
   const target = entriesState.find((e) => e.id === id);
   if (!target) return;
 

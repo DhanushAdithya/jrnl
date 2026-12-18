@@ -509,6 +509,55 @@ textarea:focus-visible,
   border-color: var(--muted);
 }
 
+.composer.is-locked .composer-box {
+  background: var(--cell-dim);
+}
+
+.composer.is-locked .composer-input {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.composer-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lock-btn {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  transition:
+    background 0.1s,
+    color 0.1s,
+    border-color 0.1s;
+}
+
+.lock-btn:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.lock-btn.on {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+
+.dt-btn:disabled,
+.dt-clear:disabled,
+.dt-input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .composer-row {
   display: flex;
   align-items: center;

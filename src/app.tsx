@@ -147,6 +147,7 @@ export function App() {
       <EntryFeed
         entries={ui.entries}
         timeFormat={ui.settings.timeFormat}
+        locked={ui.settings.locked}
         highlightedId={highlightedId}
         feedRef={feedRef}
         onScroll={syncJumpState}
@@ -210,7 +211,12 @@ export function App() {
         </div>
       )}
       <Toast toast={ui.toast} onDismiss={ui.dismissToast} />
-      <Composer composerRef={composerRef} onAdd={handleAdd} />
+      <Composer
+        composerRef={composerRef}
+        locked={ui.settings.locked}
+        onToggleLock={() => ui.setSetting("locked", !ui.settings.locked)}
+        onAdd={handleAdd}
+      />
       <StatSheet
         open={ui.sheet === "stats"}
         entries={ui.entries}
@@ -221,6 +227,7 @@ export function App() {
         open={ui.sheet === "search"}
         entries={ui.entries}
         timeFormat={ui.settings.timeFormat}
+        locked={ui.settings.locked}
         onClose={() => ui.setSheet(null)}
         onSelectEntry={focusEntry}
         onDeleteEntry={ui.deleteEntry}

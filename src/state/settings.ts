@@ -5,6 +5,7 @@ export interface Settings {
   theme: ThemeName;
   timeFormat: TimeFormat;
   privacy: boolean;
+  locked: boolean;
   showStats: boolean;
   sound: boolean;
   haptics: boolean;
@@ -14,6 +15,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
   timeFormat: "24h",
   privacy: false,
+  locked: false,
   showStats: true,
   sound: true,
   haptics: true,
@@ -34,6 +36,8 @@ export function normalizeSettings(
         : DEFAULT_SETTINGS.timeFormat,
     privacy:
       typeof raw.privacy === "boolean" ? raw.privacy : DEFAULT_SETTINGS.privacy,
+    locked:
+      typeof raw.locked === "boolean" ? raw.locked : DEFAULT_SETTINGS.locked,
     showStats:
       typeof raw.showStats === "boolean"
         ? raw.showStats
