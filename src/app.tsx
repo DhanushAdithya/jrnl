@@ -136,6 +136,7 @@ export function App() {
       ref={shellRef}
     >
       <Header
+        showAppSwitcher={ui.settings.showAppSwitcher}
         showStats={ui.settings.showStats}
         statsOpen={ui.sheet === "stats"}
         searchOpen={ui.sheet === "search"}

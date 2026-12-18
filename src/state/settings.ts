@@ -7,6 +7,7 @@ export interface Settings {
   privacy: boolean;
   locked: boolean;
   showStats: boolean;
+  showAppSwitcher: boolean;
   sound: boolean;
   haptics: boolean;
 }
@@ -17,6 +18,7 @@ export const DEFAULT_SETTINGS: Settings = {
   privacy: false,
   locked: false,
   showStats: true,
+  showAppSwitcher: true,
   sound: true,
   haptics: true,
 };
@@ -42,6 +44,10 @@ export function normalizeSettings(
       typeof raw.showStats === "boolean"
         ? raw.showStats
         : DEFAULT_SETTINGS.showStats,
+    showAppSwitcher:
+      typeof raw.showAppSwitcher === "boolean"
+        ? raw.showAppSwitcher
+        : DEFAULT_SETTINGS.showAppSwitcher,
     sound: typeof raw.sound === "boolean" ? raw.sound : DEFAULT_SETTINGS.sound,
     haptics:
       typeof raw.haptics === "boolean" ? raw.haptics : DEFAULT_SETTINGS.haptics,

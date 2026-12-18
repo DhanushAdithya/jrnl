@@ -1,4 +1,12 @@
+import { useEffect, useRef, useState } from "preact/hooks";
+
+const OTHER_APPS = [
+  { name: "caln", desc: "calendar", url: "https://caln.pages.dev" },
+  { name: "xpns", desc: "expenses", url: "https://xpns.pages.dev" },
+] as const;
+
 export function Header(props: {
+  showAppSwitcher: boolean;
   showStats: boolean;
   statsOpen: boolean;
   searchOpen: boolean;
@@ -7,12 +15,65 @@ export function Header(props: {
   onSearch: () => void;
   onGear: () => void;
 }) {
+  const [appsOpen, setAppsOpen] = useState(false);
+  const hdrRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!props.showAppSwitcher && appsOpen) {
+      setAppsOpen(false);
+    }
+  }, [props.showAppSwitcher, appsOpen]);
+
+  useEffect(() => {
+    if (!appsOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (hdrRef.current && !hdrRef.current.contains(e.target as Node)) {
+        setAppsOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAppsOpen(false);
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [appsOpen]);
+
   return (
-    <header class="hdr">
+    <header class="hdr" ref={hdrRef}>
       <div class="hdr-in">
-        <a href="./" class="logo">
-          jrnl
-        </a>
+        <div class="logo-wrap">
+          <a href="./" class="logo">
+            jrnl
+          </a>
+          {props.showAppSwitcher && (
+            <button
+              type="button"
+              class={`logo-dd-btn${appsOpen ? " on" : ""}`}
+              aria-expanded={appsOpen}
+              aria-label="Switch app"
+              title="Switch app"
+              onClick={() => setAppsOpen((v) => !v)}
+            >
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+          )}
+        </div>
         <div class="hdr-actions">
           {props.showStats && (
             <button
@@ -88,6 +149,35 @@ export function Header(props: {
           </button>
         </div>
       </div>
+      {props.showAppSwitcher && (
+        <nav
+          class={`hdr-apps${appsOpen ? " open" : ""}`}
+          aria-label="Other apps"
+          aria-hidden={!appsOpen}
+        >
+          <div class="hdr-apps-wrap">
+            <div class="hdr-apps-in">
+              {OTHER_APPS.map((app) => (
+                <a
+                  key={app.name}
+                  href={app.url}
+                  class="hdr-app-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={appsOpen ? 0 : -1}
+                  onClick={() => setAppsOpen(false)}
+                >
+                  <span class="hdr-app-name">{app.name}</span>
+                  <span class="hdr-app-desc">{app.desc}</span>
+                  <span class="hdr-app-ext" aria-hidden="true">
+                    ↗
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </nav>
+      )}
     </header>
   );
 }
