@@ -110,8 +110,17 @@ export function SettingsSheet(props: {
 
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [appBytes, setAppBytes] = useState<number>(() => getLoadedAppSize());
+  const [visible, setVisible] = useState({
+    app: true,
+    entries: true,
+    settings: true,
+  });
   const fileRef = useRef<HTMLInputElement>(null);
   const s = props.settings;
+
+  const toggleCategory = (k: "app" | "entries" | "settings") => {
+    setVisible((prev) => ({ ...prev, [k]: !prev[k] }));
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -160,17 +169,22 @@ export function SettingsSheet(props: {
         : 0;
     const setBytes = enc.encode(JSON.stringify(props.settings)).length;
     const total = appBytes + entriesBytes + setBytes;
-    const pct = (v: number) => (total > 0 ? (v / total) * 100 : 0);
+    const activeSum =
+      (visible.app ? appBytes : 0) +
+      (visible.entries ? entriesBytes : 0) +
+      (visible.settings ? setBytes : 0);
+    const pct = (v: number, show: boolean) =>
+      show && activeSum > 0 ? (v / activeSum) * 100 : 0;
     return {
       appBytes,
       entriesBytes,
       setBytes,
       total,
-      pctApp: pct(appBytes),
-      pctEntries: pct(entriesBytes),
-      pctSet: pct(setBytes),
+      pctApp: pct(appBytes, visible.app),
+      pctEntries: pct(entriesBytes, visible.entries),
+      pctSet: pct(setBytes, visible.settings),
     };
-  }, [appBytes, props.entries, props.settings]);
+  }, [appBytes, props.entries, props.settings, visible]);
 
   return (
     <>
@@ -312,27 +326,69 @@ export function SettingsSheet(props: {
               />
             </div>
             <div class="sh-storage-legend">
-              <span class="sh-storage-item">
-                <span class="sh-storage-dot sh-dot-app" />
+              <div
+                class="sh-storage-item"
+                role="button"
+                tabIndex={0}
+                aria-pressed={visible.app}
+                onClick={() => toggleCategory("app")}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    toggleCategory("app");
+                  }
+                }}
+              >
+                <span
+                  class={`sh-storage-dot ${visible.app ? "sh-dot-app" : "sh-dot-off"}`}
+                />
                 <span class="sh-storage-label">App</span>
                 <span class="sh-storage-val">
                   {formatBytes(storageStats.appBytes)}
                 </span>
-              </span>
-              <span class="sh-storage-item">
-                <span class="sh-storage-dot sh-dot-entries" />
+              </div>
+              <div
+                class="sh-storage-item"
+                role="button"
+                tabIndex={0}
+                aria-pressed={visible.entries}
+                onClick={() => toggleCategory("entries")}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    toggleCategory("entries");
+                  }
+                }}
+              >
+                <span
+                  class={`sh-storage-dot ${visible.entries ? "sh-dot-entries" : "sh-dot-off"}`}
+                />
                 <span class="sh-storage-label">Entries</span>
                 <span class="sh-storage-val">
                   {formatBytes(storageStats.entriesBytes)}
                 </span>
-              </span>
-              <span class="sh-storage-item">
-                <span class="sh-storage-dot sh-dot-settings" />
+              </div>
+              <div
+                class="sh-storage-item"
+                role="button"
+                tabIndex={0}
+                aria-pressed={visible.settings}
+                onClick={() => toggleCategory("settings")}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    toggleCategory("settings");
+                  }
+                }}
+              >
+                <span
+                  class={`sh-storage-dot ${visible.settings ? "sh-dot-settings" : "sh-dot-off"}`}
+                />
                 <span class="sh-storage-label">Settings</span>
                 <span class="sh-storage-val">
                   {formatBytes(storageStats.setBytes)}
                 </span>
-              </span>
+              </div>
             </div>
           </div>
 
