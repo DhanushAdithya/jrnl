@@ -26,7 +26,7 @@ export interface ToastData {
   action?: ToastAction;
 }
 
-export type SheetKind = "settings" | "search" | null;
+export type SheetKind = "settings" | "search" | "stats" | null;
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -290,6 +290,9 @@ export function setSetting<K extends keyof Settings>(
   const prev = settingsState[key];
   settingsState = normalizeSettings({ ...settingsState, [key]: value });
   if (key === "theme") applyTheme(settingsState.theme);
+  if (key === "showStats" && value === false && sheetState === "stats") {
+    sheetState = null;
+  }
   if (typeof value === "boolean") {
     triggerFeedback(settingsState, value ? "on" : "off");
   } else if (prev !== value) {

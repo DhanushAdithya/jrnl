@@ -10,6 +10,7 @@ import { EntryFeed } from "./components/EntryFeed";
 import { Header } from "./components/Header";
 import { SearchSheet } from "./components/SearchSheet";
 import { SettingsSheet } from "./components/SettingsSheet";
+import { StatSheet } from "./components/StatSheet";
 import { Toast } from "./components/Toast";
 import { useStore } from "./state/store";
 import { triggerFeedback } from "./ui/feedback";
@@ -135,8 +136,11 @@ export function App() {
       ref={shellRef}
     >
       <Header
+        showStats={ui.settings.showStats}
+        statsOpen={ui.sheet === "stats"}
         searchOpen={ui.sheet === "search"}
         settingsOpen={ui.sheet === "settings"}
+        onStats={() => ui.setSheet(ui.sheet === "stats" ? null : "stats")}
         onSearch={() => ui.setSheet(ui.sheet === "search" ? null : "search")}
         onGear={() => ui.setSheet(ui.sheet === "settings" ? null : "settings")}
       />
@@ -207,6 +211,12 @@ export function App() {
       )}
       <Toast toast={ui.toast} onDismiss={ui.dismissToast} />
       <Composer composerRef={composerRef} onAdd={handleAdd} />
+      <StatSheet
+        open={ui.sheet === "stats"}
+        entries={ui.entries}
+        onClose={() => ui.setSheet(null)}
+        onSelectEntry={focusEntry}
+      />
       <SearchSheet
         open={ui.sheet === "search"}
         entries={ui.entries}
